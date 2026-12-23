@@ -1,0 +1,1081 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descubre RD | Planificador de Rutas y Turismo en República Dominicana</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        rdBlue: '#002D62',
+                        rdRed: '#CE1126',
+                        caribbean: '#00A896',
+                        caribbeanDark: '#028090',
+                        sand: '#F8F9FA'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Personalización de scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Animaciones suaves */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Navegación Superior -->
+    <header class="bg-rdBlue text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white text-rdBlue p-2 rounded-xl shadow-sm">
+                    <i class="fa-solid fa-compass text-xl text-caribbean"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight leading-none">Descubre RD</h1>
+                    <p class="text-xs text-slate-300 font-medium">Tu ruta por el paraíso dominicano</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <button onclick="scrollToSection('mapa-itinerario')" class="hidden sm:flex items-center space-x-2 bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-lg text-sm font-medium">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>Mapa y Ruta</span>
+                </button>
+                <button onclick="openItineraryDrawer()" class="relative flex items-center space-x-2 bg-caribbean hover:bg-caribbeanDark transition px-4 py-2 rounded-xl text-sm font-semibold shadow-md">
+                    <i class="fa-solid fa-route"></i>
+                    <span class="hidden sm:inline">Mi Itinerario</span>
+                    <span id="nav-badge" class="bg-rdRed text-white text-xs font-bold px-2 py-0.5 rounded-full shadow">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sección Hero / Buscador Principal -->
+    <section class="relative bg-gradient-to-br from-rdBlue via-blue-900 to-caribbeanDark text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+            <div class="max-w-3xl">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-semibold tracking-wide uppercase mb-4 shadow-sm">
+                    <i class="fa-solid fa-sun text-amber-300"></i> República Dominicana te espera
+                </span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4 drop-shadow-sm">
+                    Elige tus destinos y arma tu <span class="text-teal-300">propia ruta</span>
+                </h2>
+                <p class="text-slate-200 text-base sm:text-lg mb-8 leading-relaxed">
+                    Explora playas paradisíacas, montañas, ríos e historia colonial. Busca los lugares que deseas visitar, agrégalos a tu itinerario y genera tu ruta directamente en Google Maps.
+                </p>
+
+                <!-- Barra de Búsqueda -->
+                <div class="bg-white p-2 rounded-2xl shadow-xl flex flex-col sm:flex-row gap-2">
+                    <div class="flex-1 flex items-center px-3 py-2 bg-slate-50 rounded-xl border border-slate-200 focus-within:border-caribbean focus-within:ring-2 focus-within:ring-caribbean/20 transition">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3"></i>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Buscar destino (ej. Punta Cana, Samaná, Zona Colonial)..." 
+                            class="w-full bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none text-sm sm:text-base"
+                            oninput="filterDestinations()"
+                        >
+                    </div>
+                    <button 
+                        onclick="searchDirectOnMap()" 
+                        class="bg-caribbean hover:bg-caribbeanDark text-white font-semibold px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm whitespace-nowrap"
+                    >
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <span>Buscar en Mapa</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <!-- Sección: Top Lugares Más Visitados y Hermosos de RD -->
+        <section id="top-lugares" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wide mb-2">
+                        <i class="fa-solid fa-crown text-amber-500"></i> Imperdibles
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Los Más Visitados y Hermosos</h3>
+                    <p class="text-sm text-slate-500 mt-1">Una selección rápida de las joyas turísticas mejor valoradas de toda la República Dominicana.</p>
+                </div>
+                <button onclick="scrollToSection('mapa-itinerario')" class="text-xs sm:text-sm font-semibold text-rdBlue hover:text-caribbean transition flex items-center gap-1.5 self-start sm:self-auto">
+                    <span>Ir a mi itinerario</span>
+                    <i class="fa-solid fa-arrow-down"></i>
+                </button>
+            </div>
+
+            <div id="top-places-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Se genera dinámicamente con JavaScript -->
+            </div>
+        </section>
+
+        <!-- Filtros por Categoría -->
+        <section>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-900">Destinos Turísticos</h3>
+                    <p class="text-sm text-slate-500">Haz clic en "Agregar" para sumar el lugar a tu ruta o en "Ver mapa" para ubicarlo.</p>
+                </div>
+                <div class="flex flex-wrap gap-2" id="category-filters">
+                    <button data-cat="Todos" onclick="setCategory('Todos')" class="cat-btn active px-4 py-2 rounded-full text-sm font-medium transition bg-rdBlue text-white shadow-sm">Todos</button>
+                    <button data-cat="Playa" onclick="setCategory('Playa')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium transition bg-white text-slate-600 border border-slate-200 hover:border-caribbean hover:text-caribbean">Playas</button>
+                    <button data-cat="Cultura" onclick="setCategory('Cultura')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium transition bg-white text-slate-600 border border-slate-200 hover:border-caribbean hover:text-caribbean">Cultura e Historia</button>
+                    <button data-cat="Naturaleza" onclick="setCategory('Naturaleza')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium transition bg-white text-slate-600 border border-slate-200 hover:border-caribbean hover:text-caribbean">Naturaleza y Aventura</button>
+                    <button data-cat="Montaña" onclick="setCategory('Montaña')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium transition bg-white text-slate-600 border border-slate-200 hover:border-caribbean hover:text-caribbean">Montaña</button>
+                </div>
+            </div>
+
+            <!-- Grid de Tarjetas de Destinos -->
+            <div id="destinations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Se genera dinámicamente con JavaScript -->
+            </div>
+            
+            <!-- Mensaje cuando no hay resultados -->
+            <div id="no-results" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                <i class="fa-solid fa-map-pin text-4xl text-slate-300 mb-3"></i>
+                <h4 class="text-lg font-semibold text-slate-700">No encontramos ese destino en la lista</h4>
+                <p class="text-sm text-slate-500 mb-4">¡Pero puedes agregar cualquier lugar de República Dominicana manualmente a tu ruta!</p>
+                <button onclick="addCustomFromSearch()" class="bg-caribbean hover:bg-caribbeanDark text-white px-5 py-2.5 rounded-xl font-medium text-sm transition inline-flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Agregar búsqueda a mi itinerario
+                </button>
+            </div>
+        </section>
+
+        <!-- Sección: Hoteles y Lugares para Quedarse -->
+        <section id="hoteles-hospedaje" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-rdBlue text-xs font-bold uppercase tracking-wide mb-2">
+                        <i class="fa-solid fa-hotel text-rdBlue"></i> Alojamiento
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Hoteles y Lugares para Quedarse</h3>
+                    <p class="text-sm text-slate-500 mt-1">Encuentra dónde hospedarte en cada destino, llama directamente o agrégalo a tu ruta en Google Maps.</p>
+                </div>
+                <button onclick="scrollToSection('mapa-itinerario')" class="text-xs sm:text-sm font-semibold text-rdBlue hover:text-caribbean transition flex items-center gap-1.5 self-start sm:self-auto">
+                    <span>Ver en mi ruta</span>
+                    <i class="fa-solid fa-arrow-down"></i>
+                </button>
+            </div>
+
+            <div id="hotels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Se genera dinámicamente con JavaScript -->
+            </div>
+        </section>
+
+        <!-- Sección Mapa Interactivo y Constructor de Itinerario -->
+        <section id="mapa-itinerario" class="scroll-mt-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Columna Izquierda: Mapa de Google Maps -->
+                <div class="lg:col-span-7 xl:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-10 h-10 rounded-xl bg-blue-100 text-rdBlue flex items-center justify-center">
+                                <i class="fa-solid fa-map-location-dot text-lg"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-slate-800 leading-tight">Mapa Interactivo</h3>
+                                <p id="map-status" class="text-xs text-slate-500">Mostrando: República Dominicana</p>
+                            </div>
+                        </div>
+                        <a id="open-single-gmaps" href="https://www.google.com/maps/search/?api=1&query=Republica+Dominicana" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-semibold text-caribbean hover:text-caribbeanDark flex items-center gap-1.5 bg-teal-50 px-3 py-1.5 rounded-lg transition">
+                            <span>Abrir en Google Maps</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </div>
+                    
+                    <!-- Iframe de Google Maps Embed -->
+                    <div class="relative w-full h-[380px] sm:h-[450px] lg:h-[520px] bg-slate-200">
+                        <iframe 
+                            id="gmap-iframe"
+                            class="w-full h-full border-0"
+                            loading="lazy"
+                            allowfullscreen
+                            referrerpolicy="no-referrer-when-downgrade"
+                            src="https://maps.google.com/maps?q=Republica+Dominicana&t=&z=8&ie=UTF8&iwloc=&output=embed">
+                        </iframe>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Constructor de Itinerario y Rutas -->
+                <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col max-h-[600px]">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-teal-100 text-caribbeanDark flex items-center justify-center">
+                                <i class="fa-solid fa-route"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-slate-800 leading-tight">Tu Itinerario</h3>
+                                <p class="text-xs text-slate-500">Crea tu ruta paso a paso</p>
+                            </div>
+                        </div>
+                        <button onclick="clearItinerary()" class="text-xs text-red-500 hover:text-red-700 font-medium px-2 py-1 rounded hover:bg-red-50 transition" title="Limpiar lista">
+                            <i class="fa-regular fa-trash-can mr-1"></i>Vaciar
+                        </button>
+                    </div>
+
+                    <!-- Agregar parada personalizada -->
+                    <form onsubmit="handleCustomPlaceSubmit(event)" class="mb-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Agregar cualquier lugar de RD:</label>
+                        <div class="flex gap-2">
+                            <input 
+                                type="text" 
+                                id="custom-place-input" 
+                                placeholder="Ej. Hotel, Playa, Restaurante..." 
+                                class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-caribbean focus:ring-2 focus:ring-caribbean/20"
+                            >
+                            <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl text-sm font-medium transition shadow-sm" title="Agregar parada">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Punto de partida -->
+                    <div class="mb-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <label class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
+                            <span><i class="fa-solid fa-circle-dot text-caribbean mr-1.5"></i>Punto de partida (Opcional):</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="origin-input" 
+                            placeholder="Ej. Santo Domingo Este o dejar vacío (Tu ubicación)" 
+                            oninput="saveOrigin()"
+                            class="w-full text-xs sm:text-sm bg-white px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-caribbean"
+                        >
+                    </div>
+
+                    <!-- Lista de Paradas del Itinerario -->
+                    <div id="itinerary-list" class="flex-1 overflow-y-auto space-y-2 pr-1 mb-4 min-h-[140px]">
+                        <!-- Se llena con JS -->
+                    </div>
+
+                    <!-- Botón Principal: Generar Ruta en Google Maps -->
+                    <div class="pt-3 border-t border-slate-100 space-y-2">
+                        <button 
+                            onclick="generateGoogleMapsRoute()" 
+                            class="w-full bg-gradient-to-r from-rdBlue to-caribbeanDark hover:from-slate-800 hover:to-caribbean text-white font-bold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base"
+                        >
+                            <i class="fa-solid fa-diamond-turn-right text-lg"></i>
+                            <span>Crear Ruta en Google Maps</span>
+                        </button>
+                        <button 
+                            onclick="copyShareableRouteLink()" 
+                            class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 px-4 rounded-xl transition flex items-center justify-center gap-2 text-xs sm:text-sm"
+                        >
+                            <i class="fa-solid fa-link text-caribbean"></i>
+                            <span>Copiar enlace de mi ruta (Respaldo)</span>
+                        </button>
+                        <p id="save-status" class="text-[11px] text-center text-emerald-600 font-medium flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Progreso guardado automáticamente en este dispositivo</span>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div class="flex items-center space-x-2 text-white font-semibold">
+                <i class="fa-solid fa-compass text-caribbean"></i>
+                <span>Descubre RD</span>
+            </div>
+            <p class="text-center sm:text-right text-xs sm:text-sm">
+                Planificador turístico interactivo conectado con Google Maps. ¡Disfruta la República Dominicana!
+            </p>
+        </div>
+    </footer>
+
+    <!-- Notificación Toast (Sin usar alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-caribbean text-lg"></i>
+            <span id="toast-message">Mensaje</span>
+        </div>
+    </div>
+
+    <!-- JavaScript de la Aplicación -->
+    <script>
+        // Base de datos de destinos turísticos emblemáticos de República Dominicana
+        const destinations = [
+            {
+                id: 'zona-colonial',
+                name: 'Zona Colonial',
+                region: 'Santo Domingo',
+                category: 'Cultura',
+                description: 'El corazón histórico de América, con calles adoquinadas, el Alcázar de Colón, la Catedral Primada y vibrantes cafés.',
+                query: 'Zona Colonial, Santo Domingo, Republica Dominicana',
+                image: 'https://placehold.co/600x400/002D62/FFFFFF?text=Zona+Colonial'
+            },
+            {
+                id: 'punta-cana',
+                name: 'Punta Cana & Playa Bávaro',
+                region: 'La Altagracia',
+                category: 'Playa',
+                description: 'Famosa por sus kilómetros de arena blanca, aguas turquesas, resorts de lujo y excursiones acuáticas.',
+                query: 'Playa Bavaro, Punta Cana, Republica Dominicana',
+                image: 'https://placehold.co/600x400/00A896/FFFFFF?text=Punta+Cana'
+            },
+            {
+                id: 'bahia-aguilas',
+                name: 'Bahía de las Águilas',
+                region: 'Pedernales',
+                category: 'Playa',
+                description: 'Considerada una de las playas más vírgenes y hermosas del Caribe, ubicada dentro del Parque Nacional Jaragua.',
+                query: 'Bahia de las Aguilas, Pedernales, Republica Dominicana',
+                image: 'https://placehold.co/600x400/028090/FFFFFF?text=Bahia+de+las+Aguilas'
+            },
+            {
+                id: 'samana-salto-limon',
+                name: 'Salto El Limón',
+                region: 'Samaná',
+                category: 'Naturaleza',
+                description: 'Impresionante cascada de más de 40 metros rodeada de selva tropical. Ideal para senderismo y paseo a caballo.',
+                query: 'Salto El Limon, Samana, Republica Dominicana',
+                image: 'https://placehold.co/600x400/1B4332/FFFFFF?text=Salto+El+Limon'
+            },
+            {
+                id: 'jarabacoa',
+                name: 'Jarabacoa',
+                region: 'La Vega',
+                category: 'Montaña',
+                description: 'La ciudad de la eterna primavera. Disfruta de ríos, rafting, parapente, fresas frescas y clima agradable.',
+                query: 'Jarabacoa, La Vega, Republica Dominicana',
+                image: 'https://placehold.co/600x400/2D6A4F/FFFFFF?text=Jarabacoa'
+            },
+            {
+                id: 'isla-saona',
+                name: 'Isla Saona (Muelle de Bayahíbe)',
+                region: 'La Romana / Bayahíbe',
+                category: 'Playa',
+                description: 'Paraíso tropical. La ruta te lleva al Muelle de Bayahíbe, punto de salida de las lanchas y catamaranes hacia Isla Saona.',
+                query: 'Bayahibe Beach Public Boat Dock, Bayahibe, Republica Dominicana',
+                image: 'https://placehold.co/600x400/0077B6/FFFFFF?text=Isla+Saona+(Bayahibe)'
+            },
+            {
+                id: 'constanza',
+                name: 'Constanza',
+                region: 'La Vega',
+                category: 'Montaña',
+                description: 'El valle más alto del Caribe, conocido por sus bajas temperaturas, cultivos de montaña y el Monumento Divino Niño.',
+                query: 'Constanza, La Vega, Republica Dominicana',
+                image: 'https://placehold.co/600x400/40916C/FFFFFF?text=Constanza'
+            },
+            {
+                id: 'los-tres-ojos',
+                name: 'Los Tres Ojos',
+                region: 'Santo Domingo Este',
+                category: 'Naturaleza',
+                description: 'Parque Nacional con cuevas de piedra caliza y tres lagos subterráneos de agua cristalina en medio de la ciudad.',
+                query: 'Parque Nacional Los Tres Ojos, Santo Domingo Este',
+                image: 'https://placehold.co/600x400/005F73/FFFFFF?text=Los+Tres+Ojos'
+            },
+            {
+                id: '27-charcos',
+                name: '27 Charcos de Damajagua',
+                region: 'Puerto Plata',
+                category: 'Naturaleza',
+                description: 'Emocionante recorrido de saltos y toboganes naturales de agua en las montañas del norte del país.',
+                query: '27 Charcos de Damajagua, Puerto Plata, Republica Dominicana',
+                image: 'https://placehold.co/600x400/0A9396/FFFFFF?text=27+Charcos'
+            },
+            {
+                id: 'altos-de-chavon',
+                name: 'Altos de Chavón',
+                region: 'La Romana',
+                category: 'Cultura',
+                description: 'Réplica de una villa mediterránea del siglo XVI con un anfiteatro romano, galerías de arte y vistas al río Chavón.',
+                query: 'Altos de Chavon, La Romana, Republica Dominicana',
+                image: 'https://placehold.co/600x400/9B2226/FFFFFF?text=Altos+de+Chavon'
+            },
+            {
+                id: 'las-terrenas',
+                name: 'Las Terrenas',
+                region: 'Samaná',
+                category: 'Playa',
+                description: 'Ambiente cosmopolita, gastronomía internacional y playas tranquilas bordeadas de cocoteros.',
+                query: 'Las Terrenas, Samana, Republica Dominicana',
+                image: 'https://placehold.co/600x400/0096C7/FFFFFF?text=Las+Terrenas'
+            },
+            {
+                id: 'cayo-arena',
+                name: 'Cayo Arena',
+                region: 'Puerto Plata / Montecristi',
+                category: 'Playa',
+                description: 'Un pequeño banco de arena en medio del océano con arrecifes ideales para hacer snorkel.',
+                query: 'Cayo Arena, Punta Rucia, Republica Dominicana',
+                image: 'https://placehold.co/600x400/00B4D8/FFFFFF?text=Cayo+Arena'
+            }
+        ];
+
+        // Estado de la aplicación
+        let currentCategory = 'Todos';
+        let itinerary = [];
+        let savedOrigin = '';
+        let lastMapPlace = { title: 'República Dominicana', query: 'Republica Dominicana', zoom: 8 };
+
+        // Clave única en localStorage para todo el progreso del usuario
+        const STORAGE_KEY = 'descubre_rd_progreso_v1';
+
+        // Base de datos de hoteles y alojamientos recomendados con teléfonos de contacto
+        const hotels = [
+            {
+                id: 'hotel-hard-rock-pc',
+                name: 'Hard Rock Hotel & Casino Punta Cana',
+                region: 'Punta Cana',
+                type: 'Resort Todo Incluido',
+                phone: '+1 (809) 687-0000',
+                description: 'Lujoso resort frente al mar en Playa Bávaro con piscinas, restaurantes, casino y entretenimiento.',
+                query: 'Hard Rock Hotel and Casino Punta Cana, Republica Dominicana'
+            },
+            {
+                id: 'hotel-el-embajador',
+                name: 'El Embajador, a Royal Hideaway Hotel',
+                region: 'Santo Domingo',
+                type: 'Hotel Urbano 5★',
+                phone: '+1 (809) 221-2131',
+                description: 'Clásico hotel de lujo en la capital, ideal para descansar cerca de la Zona Colonial y centros comerciales.',
+                query: 'El Embajador Royal Hideaway Hotel, Santo Domingo, Republica Dominicana'
+            },
+            {
+                id: 'hotel-hacienda-samana',
+                name: 'The Bannister Hotel & Yacht Club',
+                region: 'Samaná',
+                type: 'Hotel Boutique & Marina',
+                phone: '+1 (809) 538-3111',
+                description: 'Espectaculares vistas a la bahía de Samaná, cerca de excursiones a Cayo Levantado y Salto El Limón.',
+                query: 'The Bannister Hotel, Samana, Republica Dominicana'
+            },
+            {
+                id: 'hotel-jarabacoa-river',
+                name: 'Jarabacoa River Club & Resort',
+                region: 'Jarabacoa',
+                type: 'Hotel de Montaña',
+                phone: '+1 (809) 574-4141',
+                description: 'Rodeado de naturaleza y río en el corazón de la cordillera. Perfecto para familias y clima fresco.',
+                query: 'Jarabacoa River Club, Jarabacoa, Republica Dominicana'
+            },
+            {
+                id: 'hotel-dreams-dominicus',
+                name: 'Dreams Dominicus La Romana',
+                region: 'Bayahíbe / La Romana',
+                type: 'Resort de Playa',
+                phone: '+1 (809) 688-3600',
+                description: 'Ubicado en la tranquila playa de Bayahíbe, punto de partida ideal hacia Isla Saona.',
+                query: 'Dreams Dominicus La Romana, Bayahibe, Republica Dominicana'
+            },
+            {
+                id: 'hotel-blue-jacktar',
+                name: 'Blue JackTar',
+                region: 'Puerto Plata',
+                type: 'Hotel & Playa',
+                phone: '+1 (809) 320-3800',
+                description: 'Acogedor hotel en Playa Dorada con acceso directo al mar, ideal para visitar los 27 Charcos.',
+                query: 'Blue JackTar, Playa Dorada, Puerto Plata, Republica Dominicana'
+            },
+            {
+                id: 'hotel-eco-del-mar',
+                name: 'Eco del Mar',
+                region: 'Pedernales',
+                type: 'Glamping & Cabañas',
+                phone: '+1 (809) 862-6121',
+                description: 'Experiencia ecológica frente al mar, perfecto para hospedarse antes de ir a Bahía de las Águilas.',
+                query: 'Eco del Mar, Pedernales, Republica Dominicana'
+            },
+            {
+                id: 'hotel-alto-cerro',
+                name: 'Alto Cerro Villas Hotel',
+                region: 'Constanza',
+                type: 'Villas de Montaña',
+                phone: '+1 (809) 539-2211',
+                description: 'Cabañas y villas acogedoras con chimenea y vistas panorámicas del valle de Constanza.',
+                query: 'Alto Cerro Villas Hotel, Constanza, Republica Dominicana'
+            },
+            {
+                id: 'hotel-hodelpa-caribe',
+                name: 'Hodelpa Nicolás de Ovando',
+                region: 'Santo Domingo',
+                type: 'Hotel Histórico',
+                phone: '+1 (809) 685-9955',
+                description: 'Hotel boutique ubicado dentro de la histórica Zona Colonial, con arquitectura del siglo XVI.',
+                query: 'Hodelpa Nicolas de Ovando, Zona Colonial, Santo Domingo'
+            }
+        ];
+
+        // Inicialización al cargar la página
+        window.onload = function() {
+            try {
+                loadStateFromStorage();
+                loadStateFromUrlHash();
+            } catch (e) {
+                console.warn('No se pudo cargar el estado previo:', e);
+            }
+            renderTopPlaces();
+            renderDestinations();
+            renderHotels();
+            renderItinerary();
+
+            // Restaurar el último lugar visto en el mapa
+            if (lastMapPlace && lastMapPlace.query) {
+                applyMapIframe(lastMapPlace.title, lastMapPlace.query, lastMapPlace.zoom || 12);
+            }
+        };
+
+        // Guardar todo el estado en localStorage
+        function saveStateToStorage() {
+            try {
+                const searchInput = document.getElementById('search-input');
+                const originInput = document.getElementById('origin-input');
+                const state = {
+                    itinerary,
+                    origin: originInput ? originInput.value : savedOrigin,
+                    category: currentCategory,
+                    search: searchInput ? searchInput.value : '',
+                    lastMapPlace,
+                    savedAt: new Date().toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                const statusEl = document.getElementById('save-status');
+                if (statusEl) {
+                    statusEl.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span>Guardado automáticamente (${state.savedAt})</span>`;
+                }
+            } catch (e) {
+                console.warn('Error al guardar en localStorage:', e);
+            }
+        }
+
+        // Cargar el estado desde localStorage
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const state = JSON.parse(raw);
+                if (Array.isArray(state.itinerary)) itinerary = state.itinerary;
+                if (typeof state.origin === 'string') {
+                    savedOrigin = state.origin;
+                    const originInput = document.getElementById('origin-input');
+                    if (originInput) originInput.value = savedOrigin;
+                }
+                if (state.category) {
+                    currentCategory = state.category;
+                    updateCategoryButtonsUI(currentCategory);
+                }
+                if (typeof state.search === 'string') {
+                    const searchInput = document.getElementById('search-input');
+                    if (searchInput) searchInput.value = state.search;
+                }
+                if (state.lastMapPlace && state.lastMapPlace.query) {
+                    lastMapPlace = state.lastMapPlace;
+                }
+            } catch (e) {
+                console.warn('Error al leer localStorage:', e);
+            }
+        }
+
+        // Cargar ruta compartida desde el hash de la URL (#ruta=...)
+        function loadStateFromUrlHash() {
+            try {
+                const hash = window.location.hash;
+                if (!hash || !hash.startsWith('#ruta=')) return;
+                const encoded = hash.replace('#ruta=', '');
+                const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+                if (Array.isArray(decoded.itinerary) && decoded.itinerary.length > 0) {
+                    itinerary = decoded.itinerary;
+                }
+                if (typeof decoded.origin === 'string') {
+                    savedOrigin = decoded.origin;
+                    const originInput = document.getElementById('origin-input');
+                    if (originInput) originInput.value = savedOrigin;
+                }
+                saveStateToStorage();
+            } catch (e) {
+                console.warn('Enlace de ruta inválido:', e);
+            }
+        }
+
+        // Guardar punto de partida al escribir
+        function saveOrigin() {
+            const originInput = document.getElementById('origin-input');
+            savedOrigin = originInput ? originInput.value : '';
+            saveStateToStorage();
+        }
+
+        // Actualizar estilos visuales de los botones de categoría
+        function updateCategoryButtonsUI(activeCat) {
+            const buttons = document.querySelectorAll('.cat-btn');
+            buttons.forEach(btn => {
+                const cat = btn.getAttribute('data-cat');
+                if (cat === activeCat) {
+                    btn.className = 'cat-btn active px-4 py-2 rounded-full text-sm font-medium transition bg-rdBlue text-white shadow-sm';
+                } else {
+                    btn.className = 'cat-btn px-4 py-2 rounded-full text-sm font-medium transition bg-white text-slate-600 border border-slate-200 hover:border-caribbean hover:text-caribbean';
+                }
+            });
+        }
+
+        // Renderizar las tarjetas de destinos turísticos según búsqueda y categoría
+        function renderDestinations() {
+            const grid = document.getElementById('destinations-grid');
+            const noResults = document.getElementById('no-results');
+            const searchInput = document.getElementById('search-input');
+            if (!grid) return;
+
+            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            const filtered = destinations.filter(dest => {
+                const matchCat = currentCategory === 'Todos' || dest.category === currentCategory;
+                const matchSearch = !query ||
+                    dest.name.toLowerCase().includes(query) ||
+                    dest.region.toLowerCase().includes(query) ||
+                    dest.description.toLowerCase().includes(query) ||
+                    dest.category.toLowerCase().includes(query);
+                return matchCat && matchSearch;
+            });
+
+            grid.innerHTML = '';
+            if (filtered.length === 0) {
+                if (noResults) noResults.classList.remove('hidden');
+                return;
+            }
+            if (noResults) noResults.classList.add('hidden');
+
+            filtered.forEach(dest => {
+                const isAdded = itinerary.some(item => item.name === dest.name);
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-md hover:border-caribbean transition flex flex-col fade-in';
+                card.innerHTML = `
+                    <div class="relative h-44 bg-slate-200 overflow-hidden">
+                        <img src="${dest.image}" alt="${dest.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/002D62/FFFFFF?text=RD'">
+                        <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-rdBlue text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">
+                            ${dest.category}
+                        </span>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-caribbean mb-1"><i class="fa-solid fa-location-dot mr-1"></i>${dest.region}</p>
+                            <h4 class="font-bold text-slate-800 text-base mb-1.5">${dest.name}</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">${dest.description}</p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                            <button onclick="viewOnMap('${dest.name.replace(/'/g, "\\'")}', '${dest.query.replace(/'/g, "\\'")}')" class="flex-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-map-pin text-caribbean"></i> Ver mapa
+                            </button>
+                            <button onclick="toggleItineraryItem('${dest.id}')" class="flex-1 ${isAdded ? 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200' : 'bg-rdBlue hover:bg-slate-800 text-white'} text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid ${isAdded ? 'fa-minus' : 'fa-plus'}"></i> ${isAdded ? 'Quitar' : 'Agregar'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Generar y abrir la ruta completa en Google Maps
+        function generateGoogleMapsRoute() {
+            if (itinerary.length === 0) {
+                showToast('Agrega al menos un destino a tu itinerario', 'fa-triangle-exclamation');
+                return;
+            }
+            const originInput = document.getElementById('origin-input');
+            const origin = originInput ? originInput.value.trim() : '';
+
+            let url = 'https://www.google.com/maps/dir/?api=1';
+            if (origin) {
+                url += `&origin=${encodeURIComponent(origin)}`;
+            }
+            const destination = itinerary[itinerary.length - 1].query;
+            url += `&destination=${encodeURIComponent(destination)}`;
+
+            if (itinerary.length > 1) {
+                const waypoints = itinerary.slice(0, -1).map(item => encodeURIComponent(item.query)).join('|');
+                url += `&waypoints=${waypoints}`;
+            }
+            url += '&travelmode=driving';
+
+            window.open(url, '_blank', 'noopener,noreferrer');
+            showToast('Abriendo tu ruta en Google Maps...', 'fa-diamond-turn-right');
+        }
+
+        // Lista destacada de los lugares más visitados y hermosos de República Dominicana
+        const topPlaces = [
+            { rank: 1, id: 'punta-cana', name: 'Punta Cana & Playa Bávaro', tag: 'Más Visitado', reason: 'Aguas turquesas, arena blanca infinita y los resorts más famosos del Caribe.', query: 'Playa Bavaro, Punta Cana, Republica Dominicana' },
+            { rank: 2, id: 'zona-colonial', name: 'Zona Colonial', tag: 'Historia Viva', reason: 'Primera ciudad de América, arquitectura colonial y el mejor ambiente cultural.', query: 'Zona Colonial, Santo Domingo, Republica Dominicana' },
+            { rank: 3, id: 'bahia-aguilas', name: 'Bahía de las Águilas', tag: 'Más Hermoso', reason: '8 km de playa completamente virgen y agua cristalina en Pedernales.', query: 'Bahia de las Aguilas, Pedernales, Republica Dominicana' },
+            { rank: 4, id: 'isla-saona', name: 'Isla Saona (Muelle de Bayahíbe)', tag: 'Favorito en Excursiones', reason: 'Toma aquí la lancha o catamarán en Bayahíbe hacia la famosa Isla Saona.', query: 'Bayahibe Beach Public Boat Dock, Bayahibe, Republica Dominicana' },
+            { rank: 5, id: 'samana-salto-limon', name: 'Salto El Limón', tag: 'Maravilla Natural', reason: 'Imponente cascada de 40 metros escondida entre la selva de Samaná.', query: 'Salto El Limon, Samana, Republica Dominicana' },
+            { rank: 6, id: 'cayo-arena', name: 'Cayo Arena', tag: 'Paraíso Escondido', reason: 'Un diminuto banco de arena en medio del océano perfecto para snorkel.', query: 'Cayo Arena, Punta Rucia, Republica Dominicana' },
+            { rank: 7, id: '27-charcos', name: '27 Charcos de Damajagua', tag: 'Pura Aventura', reason: 'Saltos, cascadas y toboganes naturales en las montañas de Puerto Plata.', query: '27 Charcos de Damajagua, Puerto Plata, Republica Dominicana' },
+            { rank: 8, id: 'jarabacoa', name: 'Jarabacoa', tag: 'Eterna Primavera', reason: 'Montañas, ríos de agua fresca, parapente y el mejor clima fresco.', query: 'Jarabacoa, La Vega, Republica Dominicana' },
+            { rank: 9, id: 'altos-de-chavon', name: 'Altos de Chavón', tag: 'Arquitectura Única', reason: 'Villa de piedra estilo mediterráneo con anfiteatro y vistas al río.', query: 'Altos de Chavon, La Romana, Republica Dominicana' }
+        ];
+
+        // Renderizar la sección de los más visitados y hermosos
+        function renderTopPlaces() {
+            const container = document.getElementById('top-places-list');
+            if (!container) return;
+
+            container.innerHTML = '';
+            topPlaces.forEach(place => {
+                const isAdded = itinerary.some(item => item.name === place.name);
+                const card = document.createElement('div');
+                card.className = 'flex flex-col justify-between p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-caribbean hover:shadow-md transition fade-in';
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rdBlue to-caribbeanDark text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0 shadow-sm">
+                            #${place.rank}
+                        </div>
+                        <div class="min-w-0">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full mb-1">
+                                ${place.tag}
+                            </span>
+                            <h4 class="font-bold text-slate-800 text-sm sm:text-base leading-snug">${place.name}</h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${place.reason}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                        <button onclick="viewOnMap('${place.name.replace(/'/g, "\\'")}', '${place.query.replace(/'/g, "\\'")}')" class="flex-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-map-pin text-caribbean"></i> Ver mapa
+                        </button>
+                        <button onclick="toggleItineraryItem('${place.id}')" class="flex-1 ${isAdded ? 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200' : 'bg-rdBlue hover:bg-slate-800 text-white'} text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid ${isAdded ? 'fa-minus' : 'fa-plus'}"></i> ${isAdded ? 'Quitar' : 'Agregar'}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Renderizar la sección de hoteles y alojamientos
+        function renderHotels() {
+            const container = document.getElementById('hotels-grid');
+            if (!container) return;
+
+            container.innerHTML = '';
+            hotels.forEach(hotel => {
+                const isAdded = itinerary.some(item => item.name === hotel.name);
+                const telHref = hotel.phone.replace(/[^+\d]/g, '');
+                const card = document.createElement('div');
+                card.className = 'flex flex-col justify-between p-5 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-caribbean hover:shadow-md transition fade-in';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold text-rdBlue bg-blue-100 px-2.5 py-0.5 rounded-full">
+                                ${hotel.type}
+                            </span>
+                            <span class="text-xs font-semibold text-caribbean">
+                                <i class="fa-solid fa-location-dot mr-1"></i>${hotel.region}
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-base leading-snug mb-1.5">${hotel.name}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">${hotel.description}</p>
+                        <a href="tel:${telHref}" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl transition mb-4">
+                            <i class="fa-solid fa-phone"></i>
+                            <span>${hotel.phone}</span>
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-2 pt-3 border-t border-slate-200/70">
+                        <button onclick="viewOnMap('${hotel.name.replace(/'/g, "\\'")}', '${hotel.query.replace(/'/g, "\\'")}')" class="flex-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-map-pin text-caribbean"></i> Ver mapa
+                        </button>
+                        <button onclick="toggleHotelItinerary('${hotel.id}')" class="flex-1 ${isAdded ? 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200' : 'bg-rdBlue hover:bg-slate-800 text-white'} text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid ${isAdded ? 'fa-minus' : 'fa-plus'}"></i> ${isAdded ? 'Quitar' : 'Agregar'}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Agregar o quitar un hotel del itinerario
+        function toggleHotelItinerary(id) {
+            const hotel = hotels.find(h => h.id === id);
+            if (!hotel) return;
+
+            const existingIndex = itinerary.findIndex(item => item.name === hotel.name);
+            if (existingIndex > -1) {
+                itinerary.splice(existingIndex, 1);
+                showToast(`${hotel.name} quitado del itinerario`, 'fa-trash-can');
+            } else {
+                itinerary.push({ name: hotel.name, query: hotel.query });
+                showToast(`${hotel.name} agregado a tu ruta`, 'fa-circle-check');
+            }
+            saveAndRefresh();
+        }
+
+        // Cambiar filtro de categoría
+        function setCategory(cat) {
+            currentCategory = cat;
+            updateCategoryButtonsUI(cat);
+            saveStateToStorage();
+            renderDestinations();
+        }
+
+        // Filtrar al escribir en el buscador
+        function filterDestinations() {
+            saveStateToStorage();
+            renderDestinations();
+        }
+
+        // Aplicar dirección al iframe de Google Maps
+        function applyMapIframe(title, query, zoom = 12) {
+            const iframe = document.getElementById('gmap-iframe');
+            const status = document.getElementById('map-status');
+            const openBtn = document.getElementById('open-single-gmaps');
+
+            const encoded = encodeURIComponent(query);
+            iframe.src = `https://maps.google.com/maps?q=${encoded}&t=&z=${zoom}&ie=UTF8&iwloc=&output=embed`;
+            status.textContent = `Mostrando: ${title}`;
+            openBtn.href = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+        }
+
+        // Actualizar el iframe de Google Maps y guardar la ubicación
+        function viewOnMap(title, query) {
+            lastMapPlace = { title, query, zoom: 12 };
+            applyMapIframe(title, query, 12);
+            saveStateToStorage();
+
+            scrollToSection('mapa-itinerario');
+            showToast(`Ubicando ${title} en el mapa...`, 'fa-location-dot');
+        }
+
+        // Buscar directamente lo escrito en la barra en el mapa
+        function searchDirectOnMap() {
+            const val = document.getElementById('search-input').value.trim();
+            if (!val) {
+                showToast('Escribe un lugar para buscarlo en el mapa', 'fa-circle-info');
+                return;
+            }
+            const fullQuery = `${val}, Republica Dominicana`;
+            viewOnMap(val, fullQuery);
+        }
+
+        // Agregar desde el estado de "sin resultados"
+        function addCustomFromSearch() {
+            const val = document.getElementById('search-input').value.trim();
+            if (val) {
+                addPlaceToItinerary(val, `${val}, Republica Dominicana`);
+                document.getElementById('search-input').value = '';
+                renderDestinations();
+                scrollToSection('mapa-itinerario');
+            }
+        }
+
+        // Agregar o quitar un destino del catálogo
+        function toggleItineraryItem(id) {
+            const dest = destinations.find(d => d.id === id);
+            if (!dest) return;
+
+            const existingIndex = itinerary.findIndex(item => item.name === dest.name);
+            if (existingIndex > -1) {
+                itinerary.splice(existingIndex, 1);
+                showToast(`${dest.name} quitado del itinerario`, 'fa-trash-can');
+            } else {
+                itinerary.push({ name: dest.name, query: dest.query });
+                showToast(`${dest.name} agregado a tu ruta`, 'fa-circle-check');
+            }
+            saveAndRefresh();
+        }
+
+        // Agregar lugar personalizado desde el formulario del itinerario
+        function handleCustomPlaceSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('custom-place-input');
+            const val = input.value.trim();
+            if (!val) return;
+
+            addPlaceToItinerary(val, `${val}, Republica Dominicana`);
+            input.value = '';
+        }
+
+        function addPlaceToItinerary(name, query) {
+            if (itinerary.some(item => item.name.toLowerCase() === name.toLowerCase())) {
+                showToast('Este lugar ya está en tu itinerario', 'fa-circle-info');
+                return;
+            }
+            itinerary.push({ name, query });
+            saveAndRefresh();
+            viewOnMap(name, query);
+            showToast(`${name} añadido a tu ruta`, 'fa-circle-check');
+        }
+
+        // Eliminar parada por índice
+        function removeItineraryItem(index) {
+            const removed = itinerary.splice(index, 1)[0];
+            saveAndRefresh();
+            showToast(`${removed.name} eliminado`, 'fa-trash-can');
+        }
+
+        // Vaciar todo el itinerario
+        function clearItinerary() {
+            if (itinerary.length === 0) return;
+            itinerary = [];
+            saveAndRefresh();
+            showToast('Itinerario vaciado', 'fa-broom');
+        }
+
+        // Mover parada arriba o abajo
+        function moveItem(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= itinerary.length) return;
+            const temp = itinerary[index];
+            itinerary[index] = itinerary[newIndex];
+            itinerary[newIndex] = temp;
+            saveAndRefresh();
+        }
+
+        // Guardar en localStorage y actualizar UI
+        function saveAndRefresh() {
+            saveStateToStorage();
+            renderTopPlaces();
+            renderHotels();
+            renderItinerary();
+            renderDestinations();
+        }
+
+        // Renderizar la lista del itinerario
+        function renderItinerary() {
+            const list = document.getElementById('itinerary-list');
+            const badge = document.getElementById('nav-badge');
+            badge.textContent = itinerary.length;
+
+            if (itinerary.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                        <i class="fa-solid fa-map-location text-3xl text-slate-300 mb-2"></i>
+                        <p class="text-sm font-medium text-slate-600">Tu itinerario está vacío</p>
+                        <p class="text-xs text-slate-400 mt-1">Agrega destinos desde las tarjetas o escribe cualquier lugar arriba.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = '';
+            itinerary.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.className = 'flex items-center justify-between gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl hover:border-caribbean transition fade-in';
+                el.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1" onclick="viewOnMap('${item.name.replace(/'/g, "\\'")}', '${item.query.replace(/'/g, "\\'")}')">
+                        <span class="w-6 h-6 rounded-full bg-rdBlue text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                            ${index + 1}
+                        </span>
+                        <span class="text-sm font-semibold text-slate-700 truncate">${item.name}</span>
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <button onclick="moveItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-1 text-slate-400 hover:text-rdBlue disabled:opacity-30" title="Subir">
+                            <i class="fa-solid fa-chevron-up text-xs"></i>
+                        </button>
+                        <button onclick="moveItem(${index}, 1)" ${index === itinerary.length - 1 ? 'disabled' : ''} class="p-1 text-slate-400 hover:text-rdBlue disabled:opacity-30" title="Bajar">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                        <button onclick="removeItineraryItem(${index})" class="p-1.5 text-slate-400 hover:text-red-500 transition" title="Eliminar">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        // Copiar un enlace con la ruta guardada para respaldo o compartir
+        function copyShareableRouteLink() {
+            if (itinerary.length === 0) {
+                showToast('Agrega al menos un destino antes de copiar el enlace', 'fa-triangle-exclamation');
+                return;
+            }
+            try {
+                const originEl = document.getElementById('origin-input');
+                const payload = {
+                    itinerary,
+                    origin: originEl ? originEl.value.trim() : ''
+                };
+                const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+                const baseUrl = window.location.href.split('#')[0];
+                const shareUrl = `${baseUrl}#ruta=${encoded}`;
+
+                // Usar document.execCommand('copy') para compatibilidad con iFrames
+                const tempInput = document.createElement('input');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                tempInput.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+
+                showToast('¡Enlace de tu ruta copiado! Guárdalo en tus notas o WhatsApp', 'fa-link');
+            } catch (e) {
+                showToast('No se pudo copiar el enlace', 'fa-triangle-exclamation');
+            }
+        }
+
+        // Scroll suave a una sección
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openItineraryDrawer() {
+            scrollToSection('mapa-itinerario');
+        }
+
+        // Sistema de notificaciones Toast (reemplaza alert())
+        let toastTimeout;
+        function showToast(message, iconClass = 'fa-circle-check') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            iconEl.className = `fa-solid ${iconClass} text-caribbean text-lg`;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+```
